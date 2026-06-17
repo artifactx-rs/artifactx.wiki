@@ -58,5 +58,14 @@ arx pack            # reads ./Cargo.toml → <name>_<version>_amd64.deb + .rpm
 ```
 
 `arx pack <path>/Cargo.toml` is cargo-driven; any other `.toml` is a standalone
-[manifest](#manifest). (Workspace target-dir auto-resolution is a planned follow-up;
-for now a workspace member sets an explicit `files` source.)
+[manifest](#manifest). In workspaces, `arx pack` discovers the workspace root and
+target directory automatically (`CARGO_TARGET_DIR` → `.cargo/config.toml` →
+`<workspace-root>/target`). Workspace-inherited `version` / `license` / `authors`
+(`x.workspace = true`) are resolved from `[workspace.package]`. If the crate has
+exactly one `[[bin]]`, its name is used for the binary path (so `arx` the binary
+in a package named `artifactx` works correctly).
+
+Packages are **reproducible by default**: `.deb` (tar/ar/gzip mtimes all fixed)
+and `.rpm` (build time and payload timestamps clamped to epoch 0). Set
+`SOURCE_DATE_EPOCH` to stamp a real date; unset = 1970 (deterministic).
+Real `dpkg-deb` and `rpm` validate the output in CI — see [ADR-0012].
