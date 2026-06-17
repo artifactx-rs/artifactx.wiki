@@ -38,3 +38,25 @@ prerm    = "scripts/prerm.sh"
 
 Each native format is **rendered** from the manifest — ArtifactX never *converts*
 one package into another (that silently drops scripts/deps). Output is deterministic.
+
+## From a Cargo project (zero config)
+
+In a Rust crate you don't repeat name/version/description — `arx pack` derives them
+from `Cargo.toml`, with packaging details in `[package.metadata.arx]`:
+
+```toml
+# Cargo.toml
+[package.metadata.arx]
+section = "utils"
+depends = ["libc6"]
+# files = [...]   # optional; default = target/release/<name> → /usr/bin/<name>
+```
+
+```bash
+cargo build --release
+arx pack            # reads ./Cargo.toml → <name>_<version>_amd64.deb + .rpm
+```
+
+`arx pack <path>/Cargo.toml` is cargo-driven; any other `.toml` is a standalone
+[manifest](#manifest). (Workspace target-dir auto-resolution is a planned follow-up;
+for now a workspace member sets an explicit `files` source.)
